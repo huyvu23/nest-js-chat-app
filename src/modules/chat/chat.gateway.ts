@@ -14,6 +14,7 @@ import { MessagesService } from '../messages/messages.service';
 import { UsersService } from '../users/users.service';
 import { SendMessageDto } from './dto/send-message.dto';
 import { TypingDto } from './dto/typing.dto';
+import { CLIENT_EVENTS, SERVER_EVENTS } from './chat.events';
 
 /**
  * Chat Gateway
@@ -77,7 +78,8 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
      */
     async handleDisconnect(client: Socket) {
         try {
-            const userId = client.data.user?.sub;
+            // Use explicitly stored userId if available (set in handleUserJoin), or fallback
+            const userId = client.data.userId || client.data.user?.sub;
 
             if (userId) {
                 // Update last seen
@@ -87,7 +89,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
                 this.userSockets.delete(userId);
 
                 // Broadcast offline status to all clients
-                this.server.emit('user:offline', { userId });
+                this.server.emit(SERVER_EVENTS.USER_OFFLINE, { userId });
             }
 
             console.log(`Client disconnected: ${client.id}`);
@@ -96,26 +98,50 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
         }
     }
 
-    /**
-     * Handle user joining (after authentication)
-     * Registers user as online and stores socket mapping
-     * 
-     * Event: 'user:join'
-     * Payload: none (user info from JWT)
-     */
+
     @UseGuards(WsJwtGuard)
-    @SubscribeMessage('user:join')
+    @SubscribeMessage(CLIENT_EVENTS.USER_JOIN)
     async handleUserJoin(@ConnectedSocket() client: Socket) {
         const userId = client.data.user.sub;
+        const username = client.data.user.username;
 
-        // Store socket mapping
+        console.log('User joined:', userId);
+
+        // --- SỬA ĐOẠN NÀY ---
+        client.data.userId = userId;
+        client.data.username = username; // Lưu username vào client.data
+        // --------------------
+
         this.userSockets.set(userId, client.id);
 
-        // Broadcast online status
-        this.server.emit('user:online', {
+        client.broadcast.emit(SERVER_EVENTS.USER_ONLINE, {
             userId,
-            username: client.data.user.username,
+            username,
         });
+
+        const onlineUserIds = Array.from(this.userSockets.keys());
+
+        for (const onlineUserId of onlineUserIds) {
+            if (onlineUserId === userId) continue;
+
+            const socketId = this.userSockets.get(onlineUserId);
+            if (!socketId) continue;
+
+            const socket = this.server.sockets.sockets.get(socketId);
+            if (!socket) continue;
+
+            // --- SỬA ĐOẠN NÀY ---
+            // Kiểm tra username từ data thay vì data.user
+            if (socket.data.username) {
+                client.emit(SERVER_EVENTS.USER_ONLINE, {
+                    userId: onlineUserId,
+                    username: socket.data.username, // Lấy username từ data
+                });
+            } else {
+                console.log(`Socket ${socketId} exists but has no user data`);
+            }
+            // --------------------
+        }
 
         return { status: 'joined', userId };
     }
@@ -130,7 +156,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
      * Emits: 'message:new' to conversation participants
      */
     @UseGuards(WsJwtGuard)
-    @SubscribeMessage('message:send')
+    @SubscribeMessage(CLIENT_EVENTS.MESSAGE_SEND)
     async handleSendMessage(
         @MessageBody() sendMessageDto: SendMessageDto,
         @ConnectedSocket() client: Socket,
@@ -147,7 +173,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
             // Broadcast message to conversation room
             // In a production app, you'd want to manage room subscriptions
             // For now, we'll emit to all clients and let them filter
-            this.server.emit('message:new', message);
+            this.server.emit(SERVER_EVENTS.MESSAGE_NEW, message);
 
             return message;
         } catch (error) {
@@ -164,7 +190,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
      * Emits: 'typing:user' to conversation participants
      */
     @UseGuards(WsJwtGuard)
-    @SubscribeMessage('typing:start')
+    @SubscribeMessage(CLIENT_EVENTS.TYPING_START)
     async handleTypingStart(
         @MessageBody() typingDto: TypingDto,
         @ConnectedSocket() client: Socket,
@@ -173,7 +199,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
         const username = client.data.user.username;
 
         // Broadcast typing indicator (exclude sender)
-        client.broadcast.emit('typing:user', {
+        client.broadcast.emit(SERVER_EVENTS.TYPING_USER, {
             conversationId: typingDto.conversationId,
             userId,
             username,
@@ -192,7 +218,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
      * Emits: 'typing:user' to conversation participants
      */
     @UseGuards(WsJwtGuard)
-    @SubscribeMessage('typing:stop')
+    @SubscribeMessage(CLIENT_EVENTS.TYPING_STOP)
     async handleTypingStop(
         @MessageBody() typingDto: TypingDto,
         @ConnectedSocket() client: Socket,
@@ -201,7 +227,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
         const username = client.data.user.username;
 
         // Broadcast stop typing (exclude sender)
-        client.broadcast.emit('typing:user', {
+        client.broadcast.emit(SERVER_EVENTS.TYPING_USER, {
             conversationId: typingDto.conversationId,
             userId,
             username,
@@ -219,7 +245,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
      * Payload: { conversationId: string }
      */
     @UseGuards(WsJwtGuard)
-    @SubscribeMessage('conversation:join')
+    @SubscribeMessage(CLIENT_EVENTS.CONVERSATION_JOIN)
     async handleJoinConversation(
         @MessageBody() data: { conversationId: string },
         @ConnectedSocket() client: Socket,
@@ -237,7 +263,7 @@ export class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {
      * Payload: { conversationId: string }
      */
     @UseGuards(WsJwtGuard)
-    @SubscribeMessage('conversation:leave')
+    @SubscribeMessage(CLIENT_EVENTS.CONVERSATION_LEAVE)
     async handleLeaveConversation(
         @MessageBody() data: { conversationId: string },
         @ConnectedSocket() client: Socket,
