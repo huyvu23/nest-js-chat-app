@@ -10,9 +10,9 @@ import { User } from './entities/user.entity';
  * Exports UsersService for use in other modules
  */
 @Module({
-    imports: [TypeOrmModule.forFeature([User])],
-    controllers: [UsersController],
-    providers: [UsersService],
-    exports: [UsersService], // Export for use in auth and other modules
+  imports: [TypeOrmModule.forFeature([User])],
+  controllers: [UsersController],
+  providers: [UsersService],
+  exports: [UsersService], // Export for use in auth and other modules
 })
-export class UsersModule { }
+export class UsersModule {}

@@ -5,7 +5,7 @@ import { ValidationPipe, ClassSerializerInterceptor } from '@nestjs/common';
 /**
  * Bootstrap function
  * Initializes and starts the NestJS application
- * 
+ *
  * Features configured:
  * - CORS enabled for cross-origin requests
  * - Global validation pipe for DTO validation

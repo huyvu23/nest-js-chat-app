@@ -5,17 +5,17 @@ import { IsNotEmpty, IsString } from 'class-validator';
  * Accepts either username or email with password
  */
 export class LoginDto {
-    /**
-     * Username or email for login
-     */
-    @IsString()
-    @IsNotEmpty()
-    usernameOrEmail: string;
+  /**
+   * Username or email for login
+   */
+  @IsString()
+  @IsNotEmpty()
+  usernameOrEmail: string;
 
-    /**
-     * User password
-     */
-    @IsString()
-    @IsNotEmpty()
-    password: string;
+  /**
+   * User password
+   */
+  @IsString()
+  @IsNotEmpty()
+  password: string;
 }

@@ -12,12 +12,12 @@ import { UsersModule } from '../users/users.module';
  * Exports ConversationsService for use in other modules
  */
 @Module({
-    imports: [
-        TypeOrmModule.forFeature([Conversation, ConversationParticipant]),
-        UsersModule, // Import for participant validation
-    ],
-    controllers: [ConversationsController],
-    providers: [ConversationsService],
-    exports: [ConversationsService], // Export for use in messages and chat modules
+  imports: [
+    TypeOrmModule.forFeature([Conversation, ConversationParticipant]),
+    UsersModule, // Import for participant validation
+  ],
+  controllers: [ConversationsController],
+  providers: [ConversationsService],
+  exports: [ConversationsService], // Export for use in messages and chat modules
 })
-export class ConversationsModule { }
+export class ConversationsModule {}

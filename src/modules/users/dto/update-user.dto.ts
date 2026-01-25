@@ -5,11 +5,11 @@ import { IsOptional, IsString } from 'class-validator';
  * All fields are optional
  */
 export class UpdateUserDto {
-    @IsString()
-    @IsOptional()
-    username?: string;
+  @IsString()
+  @IsOptional()
+  username?: string;
 
-    @IsString()
-    @IsOptional()
-    avatar?: string;
+  @IsString()
+  @IsOptional()
+  avatar?: string;
 }

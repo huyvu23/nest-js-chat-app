@@ -11,20 +11,20 @@ import { UsersModule } from '../users/users.module';
  * Requires JWT for WebSocket authentication
  */
 @Module({
-    imports: [
-        MessagesModule,
-        UsersModule,
-        // Import JwtModule for WsJwtGuard
-        JwtModule.registerAsync({
-            imports: [ConfigModule],
-            useFactory: async (configService: ConfigService) => ({
-                secret: configService.get<string>('jwt.secret') || 'default-secret',
-                signOptions: { expiresIn: '7d' },
-            }),
-            inject: [ConfigService],
-        }),
-    ],
-    providers: [ChatGateway],
-    exports: [ChatGateway], // Export for potential use in other modules
+  imports: [
+    MessagesModule,
+    UsersModule,
+    // Import JwtModule for WsJwtGuard
+    JwtModule.registerAsync({
+      imports: [ConfigModule],
+      useFactory: async (configService: ConfigService) => ({
+        secret: configService.get<string>('jwt.secret') || 'default-secret',
+        signOptions: { expiresIn: '7d' },
+      }),
+      inject: [ConfigService],
+    }),
+  ],
+  providers: [ChatGateway],
+  exports: [ChatGateway], // Export for potential use in other modules
 })
-export class ChatModule { }
+export class ChatModule {}

@@ -1,11 +1,11 @@
 import {
-    Controller,
-    Get,
-    Put,
-    Body,
-    Param,
-    Query,
-    UseGuards,
+  Controller,
+  Get,
+  Put,
+  Body,
+  Param,
+  Query,
+  UseGuards,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
 import { UpdateUserDto } from './dto/update-user.dto';
@@ -21,58 +21,63 @@ import { User } from './entities/user.entity';
 @Controller('users')
 @UseGuards(JwtAuthGuard)
 export class UsersController {
-    constructor(private readonly usersService: UsersService) { }
+  constructor(private readonly usersService: UsersService) {}
 
-    /**
-     * Get current user's profile
-     * GET /users/me
-     * 
-     * @param user - Current authenticated user
-     * @returns User profile
-     */
-    @Get('me')
-    getProfile(@CurrentUser() user: User) {
-        return user;
-    }
+  @Get()
+  getAllContactOfUser(@CurrentUser() user: User) {
+    return this.usersService.getAllContactOfUser(user.id);
+  }
 
-    /**
-     * Update current user's profile
-     * PUT /users/me
-     * 
-     * @param user - Current authenticated user
-     * @param updateUserDto - Updated profile data
-     * @returns Updated user profile
-     */
-    @Put('me')
-    updateProfile(
-        @CurrentUser() user: User,
-        @Body() updateUserDto: UpdateUserDto,
-    ) {
-        return this.usersService.updateProfile(user.id, updateUserDto);
-    }
+  /**
+   * Get current user's profile
+   * GET /users/me
+   *
+   * @param user - Current authenticated user
+   * @returns User profile
+   */
+  @Get('me')
+  getProfile(@CurrentUser() user: User) {
+    return user;
+  }
 
-    /**
-     * Search users by username
-     * GET /users/search?q=john
-     * Used for finding users to start conversations with
-     * 
-     * @param query - Search query
-     * @returns Array of matching users
-     */
-    @Get('search')
-    searchUsers(@Query('q') query: string) {
-        return this.usersService.searchUsers(query);
-    }
+  /**
+   * Update current user's profile
+   * PUT /users/me
+   *
+   * @param user - Current authenticated user
+   * @param updateUserDto - Updated profile data
+   * @returns Updated user profile
+   */
+  @Put('me')
+  updateProfile(
+    @CurrentUser() user: User,
+    @Body() updateUserDto: UpdateUserDto,
+  ) {
+    return this.usersService.updateProfile(user.id, updateUserDto);
+  }
 
-    /**
-     * Get user by ID
-     * GET /users/:id
-     * 
-     * @param id - User ID
-     * @returns User profile
-     */
-    @Get(':id')
-    getUserById(@Param('id') id: string) {
-        return this.usersService.findById(id);
-    }
+  /**
+   * Search users by username
+   * GET /users/search?q=john
+   * Used for finding users to start conversations with
+   *
+   * @param query - Search query
+   * @returns Array of matching users
+   */
+  @Get('search')
+  searchUsers(@Query('q') query: string) {
+    return this.usersService.searchUsers(query);
+  }
+
+  /**
+   * Get user by ID
+   * GET /users/:id
+   *
+   * @param id - User ID
+   * @returns User profile
+   */
+  @Get(':id')
+  getUserById(@Param('id') id: string) {
+    return this.usersService.findById(id);
+  }
 }

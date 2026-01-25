@@ -14,24 +14,24 @@ import { User } from '../users/entities/user.entity';
  * Exports JwtStrategy for use in other modules' guards
  */
 @Module({
-    imports: [
-        // Import User entity for repository injection
-        TypeOrmModule.forFeature([User]),
+  imports: [
+    // Import User entity for repository injection
+    TypeOrmModule.forFeature([User]),
 
-        // Configure Passport for authentication
-        PassportModule.register({ defaultStrategy: 'jwt' }),
+    // Configure Passport for authentication
+    PassportModule.register({ defaultStrategy: 'jwt' }),
 
-        // Configure JWT module with async configuration
-        JwtModule.registerAsync({
-            imports: [ConfigModule],
-            useFactory: async (configService: ConfigService) => ({
-                secret: configService.get<string>('jwt.secret') || 'default-secret',
-            }),
-            inject: [ConfigService],
-        }),
-    ],
-    controllers: [AuthController],
-    providers: [AuthService, JwtStrategy],
-    exports: [JwtStrategy, PassportModule], // Export for use in guards
+    // Configure JWT module with async configuration
+    JwtModule.registerAsync({
+      imports: [ConfigModule],
+      useFactory: async (configService: ConfigService) => ({
+        secret: configService.get<string>('jwt.secret') || 'default-secret',
+      }),
+      inject: [ConfigService],
+    }),
+  ],
+  controllers: [AuthController],
+  providers: [AuthService, JwtStrategy],
+  exports: [JwtStrategy, PassportModule], // Export for use in guards
 })
-export class AuthModule { }
+export class AuthModule {}

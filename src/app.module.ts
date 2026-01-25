@@ -17,7 +17,7 @@ import { ChatModule } from './modules/chat/chat.module';
 /**
  * Root Application Module
  * Orchestrates all feature modules and global configuration
- * 
+ *
  * Architecture:
  * - ConfigModule: Environment-based configuration
  * - TypeOrmModule: PostgreSQL database with auto-loaded entities
@@ -64,4 +64,4 @@ import { ChatModule } from './modules/chat/chat.module';
     },
   ],
 })
-export class AppModule { }
+export class AppModule {}

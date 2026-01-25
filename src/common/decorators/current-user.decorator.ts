@@ -5,7 +5,7 @@ import { User } from '../../modules/users/entities/user.entity';
  * Current User Decorator
  * Extracts authenticated user from request
  * Works with JwtAuthGuard
- * 
+ *
  * Usage:
  * @UseGuards(JwtAuthGuard)
  * async getProfile(@CurrentUser() user: User) {
@@ -13,8 +13,8 @@ import { User } from '../../modules/users/entities/user.entity';
  * }
  */
 export const CurrentUser = createParamDecorator(
-    (data: unknown, ctx: ExecutionContext): User => {
-        const request = ctx.switchToHttp().getRequest();
-        return request.user;
-    },
+  (data: unknown, ctx: ExecutionContext): User => {
+    const request = ctx.switchToHttp().getRequest();
+    return request.user;
+  },
 );

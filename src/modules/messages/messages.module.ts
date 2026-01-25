@@ -11,12 +11,12 @@ import { ConversationsModule } from '../conversations/conversations.module';
  * Exports MessagesService for use in chat gateway
  */
 @Module({
-    imports: [
-        TypeOrmModule.forFeature([Message]),
-        ConversationsModule, // Import for participant validation
-    ],
-    controllers: [MessagesController],
-    providers: [MessagesService],
-    exports: [MessagesService], // Export for use in chat gateway
+  imports: [
+    TypeOrmModule.forFeature([Message]),
+    ConversationsModule, // Import for participant validation
+  ],
+  controllers: [MessagesController],
+  providers: [MessagesService],
+  exports: [MessagesService], // Export for use in chat gateway
 })
-export class MessagesModule { }
+export class MessagesModule {}
