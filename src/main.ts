@@ -1,6 +1,6 @@
-import { NestFactory } from '@nestjs/core';
+import { NestFactory, Reflector } from '@nestjs/core';
 import { AppModule } from './app.module';
-import { ValidationPipe } from '@nestjs/common';
+import { ValidationPipe, ClassSerializerInterceptor } from '@nestjs/common';
 
 /**
  * Bootstrap function
@@ -27,7 +27,12 @@ async function bootstrap() {
   // Get port from environment or default to 3000
   const port = process.env.PORT || 3000;
 
-  // Start server
+  // Enable global class serialization
+  // This ensures @Exclude() and other class-transformer decorators work
+  // which is crucial for hiding the password field in responses
+  app.useGlobalInterceptors(new ClassSerializerInterceptor(app.get(Reflector)));
+
+  // Start the application
   await app.listen(port);
 
   console.log(`
